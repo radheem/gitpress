@@ -1,0 +1,110 @@
+==============================================================================
+ SAMPLE FIRST POST — copy the DOC BODY section into a Google Doc.
+==============================================================================
+
+SUGGESTED BLOG INDEX ROW (paste these into the sheet, one value per column):
+
+  doc_id        : <paste the Doc's URL or ID after you create it>
+  title         : Launch a Blog and Lead-Capture Site for $0
+  slug          : launch-a-blog-for-zero-dollars
+  status        : published
+  publish_date  : 2026-06-15
+  tags          : product, guide, getting-started
+  excerpt       : A static blog plus lead and feedback forms, hosted free on GitHub Pages with Google as the only backend. Here is who it is for, why it costs nothing, and what you can build with it.
+  cover_image   : <optional: a Drive image file ID>
+  author        : <optional: your display name>
+
+FORMATTING NOTES (plain text loses styles when pasted):
+  - Lines beginning with "## " are section headings -> select them in the Doc
+    and apply HEADING 1.
+  - Do NOT add the title at the top of the Doc; the page renders it from the
+    sheet "title" column.
+  - Bullet lines starting with "- " -> select and apply the bulleted-list style.
+  - Words wrapped in `backticks` are meant to be inline code -> set those to a
+    monospace font (e.g. Roboto Mono). Remove the backtick characters after.
+
+------------------------------------------------------------------------------
+--- DOC BODY (paste everything below this line) ---
+------------------------------------------------------------------------------
+
+Most blogging setups ask you to pick your poison: pay a monthly fee for a hosted
+platform, or stand up a server, a database, and a CMS you then have to patch
+forever. This site runs on neither. It is a static blog with working lead and
+feedback forms, hosted free on GitHub Pages, with Google as the only backend you
+already know how to use. This post is the quick tour: who it is for, why it is
+genuinely free, and what you can build with it.
+
+## Who it's for
+
+You don't need to be an engineer to run this. You need a Google account and the
+willingness to write in Google Docs. It fits a handful of people especially well:
+
+- Founders and indie makers who want a credible site with a contact form before
+  they want a hosting bill.
+- Consultants, freelancers, and coaches who publish to attract clients and need
+  the leads to land somewhere they can actually read them.
+- Small teams and side projects that want a blog plus a feedback channel without
+  adding one more SaaS subscription to the pile.
+- Writers who just want to publish from Google Docs and never think about HTML,
+  deploys, or "rebuild the site" rituals.
+
+If you can write a doc and add a row to a spreadsheet, you can run this.
+
+## Why it's actually free — not free-for-now
+
+"Free" usually means a trial that expires or a tier you outgrow in a month. This
+is structurally free, because there is no server to rent and no platform charging
+rent on your content:
+
+- Hosting is GitHub Pages, which serves static sites at no cost.
+- Your posts live as Google Docs in a Drive folder you already own.
+- Form submissions flow through a Google Apps Script web app into a Google Sheet,
+  all inside Google's free quotas for personal use.
+- The build that turns your docs into a website runs on GitHub Actions, also free
+  for public repositories.
+
+There is no metered database, no per-seat fee, and no "starting at $X/month" that
+kicks in once you get traffic. You own every piece, and every piece is on a free
+tier built to stay free.
+
+## What you can build with it
+
+This is more than a blog. The same setup covers a surprising range of use cases:
+
+- A company or product blog that builds an audience and ranks in search.
+- A lead-capture landing page where a contact form drops straight into a sheet
+  and emails you the moment someone is interested.
+- A feedback inbox for collecting ratings and comments from real users.
+- A changelog or release-notes feed your customers can follow.
+- A personal site or portfolio you update by writing, not by deploying.
+
+Behind a soft-gated admin dashboard you get a live view of leads and feedback —
+KPIs, charts, and tables — plus an overview of every post, all reading back from
+the same Google Sheet.
+
+## How publishing feels
+
+Write the post in a Google Doc. Add one row to a spreadsheet with the title and a
+publish date. That's it — the site rebuilds and your post is live, usually within
+a minute or two. Want to schedule something? Put a future date in the row and it
+publishes itself on that day. Want to pull a post? Flip its status back to draft.
+
+Pictures work the way you'd expect: paste them into the doc and they're hosted for
+you. Even video works — drop a `[[media: filename]]` reference and it streams from
+Drive, so a large file never bloats your site.
+
+## The honest fine print
+
+Free has trade-offs, and it's better to know them up front. The admin dashboard is
+a soft gate, not real authentication — treat the leads you collect as semi-public,
+or put the admin area behind a service like Cloudflare Access if you need real
+protection. And because everything rides on free tiers, it's sized for personal and
+small-team use, not enterprise traffic. For the vast majority of blogs, portfolios,
+and early-stage products, that's exactly the right amount of infrastructure: none
+that you pay for, and none that you babysit.
+
+## Get started
+
+If you're reading this, the hard part is already done — the site is live. The next
+post you publish can be your own. Open the Drive folder, start a new Google Doc, and
+write. The rest takes care of itself.
