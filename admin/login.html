@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin sign in</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { display: ['Sora', 'system-ui', 'sans-serif'], sans: ['Inter', 'system-ui', 'sans-serif'] },
+        colors: { ink: '#0F172A', brand: { amber: '#F59E0B', gold: '#D97706' } },
+      } },
+    };
+  </script>
+  <style>
+    .brand-gradient { background-image: linear-gradient(120deg, #F59E0B 0%, #D97706 100%); }
+    .grid-fade { background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.06) 1px, transparent 0); background-size: 28px 28px; }
+    .dark .grid-fade { background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 0); }
+  </style>
+</head>
+<body class="relative flex min-h-screen items-center justify-center bg-white px-6 font-sans text-ink antialiased dark:bg-slate-950 dark:text-slate-100">
+  <div class="grid-fade absolute inset-0 -z-10"></div>
+
+  <main class="w-full max-w-md">
+    <a href="../index.html" class="mb-8 flex items-center justify-center gap-2.5" aria-label="Home">
+      <span class="brand-gradient inline-flex h-9 w-9 items-center justify-center rounded-lg font-bold text-white">B</span>
+      <span class="font-display text-xl font-bold tracking-tight dark:text-white">Admin</span>
+    </a>
+
+    <div class="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
+      <h1 class="font-display text-2xl font-bold tracking-tight dark:text-white">Sign in</h1>
+      <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Dashboard access for leads &amp; feedback.</p>
+
+      <form id="loginForm" class="mt-7 space-y-4" novalidate>
+        <div>
+          <label for="username" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required
+            class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-amber focus:ring-2 focus:ring-brand-amber/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required
+            class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-amber focus:ring-2 focus:ring-brand-amber/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+        </div>
+
+        <p id="error" class="hidden rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300" role="alert"></p>
+
+        <button id="submitBtn" type="submit"
+          class="brand-gradient w-full rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:opacity-90 disabled:opacity-60">
+          Sign in
+        </button>
+      </form>
+    </div>
+
+    <p class="mt-6 text-center text-xs leading-relaxed text-slate-400 dark:text-slate-500">
+      ⚠️ Casual access gate only — not secure authentication.<br />
+      <a href="../index.html" class="font-medium text-slate-500 underline-offset-2 hover:underline dark:text-slate-400">← Back to site</a>
+    </p>
+  </main>
+
+  <script src="../assets/auth.js"></script>
+  <script>
+    (function () { if (AUTH.current()) location.replace(nextTarget()); })();
+
+    function nextTarget() {
+      var params = new URLSearchParams(location.search);
+      var next = params.get('next');
+      if (next && /^[\w.\-]+\.html(\?.*)?$/.test(next)) return next;
+      return 'dashboard.html';
+    }
+
+    var form = document.getElementById('loginForm');
+    var errorEl = document.getElementById('error');
+    var btn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      errorEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      try {
+        var user = await AUTH.login(form.username.value, form.password.value);
+        if (user) location.replace(nextTarget());
+        else showError('Incorrect username or password.');
+      } catch (err) {
+        showError(err && err.message ? err.message : 'Something went wrong. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      }
+    });
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.remove('hidden');
+      form.password.value = '';
+      form.password.focus();
+    }
+  </script>
+</body>
+</html>

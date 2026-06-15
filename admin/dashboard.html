@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin dashboard</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Gate BEFORE rendering anything. -->
+  <script src="../assets/auth.js"></script>
+  <script>AUTH.requireAuth('login.html');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { display: ['Sora', 'system-ui', 'sans-serif'], sans: ['Inter', 'system-ui', 'sans-serif'] },
+        colors: { ink: '#0F172A', brand: { amber: '#F59E0B', gold: '#D97706' } },
+      } },
+    };
+  </script>
+  <style>
+    .brand-gradient { background-image: linear-gradient(120deg, #F59E0B 0%, #D97706 100%); }
+    .brand-text { background-image: linear-gradient(120deg, #F59E0B 0%, #D97706 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .card { border-radius: 1rem; border-width: 1px; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-ink antialiased dark:bg-slate-950 dark:text-slate-100">
+  <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div class="flex items-center gap-2.5">
+        <span class="brand-gradient inline-flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white">B</span>
+        <span class="font-display text-lg font-bold tracking-tight dark:text-white">Admin</span>
+        <span id="statusPill" class="ml-2 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">Loading…</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-ink dark:text-slate-300 dark:hover:text-white">View site</a>
+        <button id="themeToggle" type="button" aria-label="Toggle dark mode" class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
+          <svg class="h-5 w-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+          <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+        </button>
+        <button id="logoutBtn" type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-6 py-10">
+    <h1 class="font-display text-3xl font-extrabold tracking-tight dark:text-white">Dashboard</h1>
+    <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400">Leads, feedback and posts at a glance.</p>
+
+    <!-- KPIs -->
+    <dl id="kpis" class="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4"></dl>
+
+    <!-- Charts -->
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <div class="card border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="font-display text-sm font-semibold text-slate-500 dark:text-slate-400">Leads · last 14 days</h2>
+        <div class="mt-3 h-64"><canvas id="chartLeadsTime"></canvas></div>
+      </div>
+      <div class="card border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="font-display text-sm font-semibold text-slate-500 dark:text-slate-400">Leads by source</h2>
+        <div class="mt-3 h-64"><canvas id="chartLeadsSource"></canvas></div>
+      </div>
+      <div class="card border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="font-display text-sm font-semibold text-slate-500 dark:text-slate-400">Rating distribution</h2>
+        <div class="mt-3 h-64"><canvas id="chartRatings"></canvas></div>
+      </div>
+      <div class="card border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <h2 class="font-display text-sm font-semibold text-slate-500 dark:text-slate-400">Feedback by category</h2>
+        <div class="mt-3 h-64"><canvas id="chartCategory"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Leads table -->
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold tracking-tight dark:text-white">Leads</h2>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <table class="min-w-full">
+          <thead><tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <th class="px-3 py-2">Date</th><th class="px-3 py-2">Name</th><th class="px-3 py-2">Email</th><th class="px-3 py-2">Company</th><th class="px-3 py-2">Source</th><th class="px-3 py-2">Message</th>
+          </tr></thead>
+          <tbody id="leadsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Feedback table -->
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold tracking-tight dark:text-white">Feedback</h2>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <table class="min-w-full">
+          <thead><tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <th class="px-3 py-2">Date</th><th class="px-3 py-2">Rating</th><th class="px-3 py-2">Category</th><th class="px-3 py-2">Comments</th><th class="px-3 py-2">Email</th>
+          </tr></thead>
+          <tbody id="feedbackTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Posts overview -->
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold tracking-tight dark:text-white">Posts</h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage content in Google — “Edit doc” opens the source Google Doc.</p>
+      <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <table class="min-w-full">
+          <thead><tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <th class="px-3 py-2">Title</th><th class="px-3 py-2">Date</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Source</th><th class="px-3 py-2">Live</th>
+          </tr></thead>
+          <tbody id="postsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="mt-10 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+      ⚠️ This dashboard is a soft gate, not real security. Its access token ships to the browser and lead data should be treated as semi-public. See the project README for details.
+    </p>
+  </main>
+
+  <script src="../assets/config.js"></script>
+  <script>
+    // Dark-mode toggle + sign out (admin.js handles data + chart re-theme).
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      var dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+      AUTH.logout();
+      location.replace('login.html');
+    });
+  </script>
+  <script src="../assets/admin.js"></script>
+</body>
+</html>

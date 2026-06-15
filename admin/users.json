@@ -1,0 +1,8 @@
+{
+  "_comment": "SOFT GATE ONLY — NOT SECURE. This file is publicly downloadable. Anyone can read it and the hashes below; a technical visitor can bypass the login entirely. Do NOT put real secrets, private data, or anything valuable behind this. See ../assets/auth.js for details.",
+  "_scheme": "hash = SHA-256( username + ':' + password ), lowercase hex. Regenerate with:  printf '%s' 'user:password' | sha256sum",
+  "_default": "Default login is admin / changeme123 — CHANGE THIS before going live.",
+  "users": [
+    { "username": "admin", "name": "Administrator", "hash": "6b9e4c1a3e58b8ea7e82db84ab650daf6a4706efa8c33761cafaffa05405cfb9" }
+  ]
+}
