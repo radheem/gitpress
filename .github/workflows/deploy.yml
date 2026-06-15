@@ -1,0 +1,63 @@
+name: Build & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # manual "Run workflow" button
+  schedule:
+    - cron: "0 6 * * *"     # daily 06:00 UTC — picks up newly-published / scheduled posts
+  repository_dispatch:
+    types: [publish]        # optional: instant rebuild poked from Apps Script
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true   # run official actions on Node 24, silences the Node 20 deprecation warning
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Persist the Doc-revision manifest + downloaded images between runs so
+      # unchanged Docs skip the Docs API and identical images aren't re-downloaded.
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache
+            assets/img
+          key: blog-cache-${{ github.run_id }}
+          restore-keys: blog-cache-
+
+      - run: npm ci
+
+      - name: Build site
+        run: npm run build
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
