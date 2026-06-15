@@ -1,0 +1,23 @@
+<footer class="mt-24 border-t border-slate-200 dark:border-slate-800">
+  <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 py-10 sm:flex-row">
+    <a href="{{base}}index.html" class="flex items-center gap-2.5">
+      <span class="brand-gradient inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-white">B</span>
+      <span class="font-display font-bold tracking-tight dark:text-white">{{siteName}}</span>
+    </a>
+    <p class="text-sm text-slate-500 dark:text-slate-400">© <span id="year"></span> {{siteName}}. All rights reserved.</p>
+    <a href="{{base}}admin/login.html" class="text-xs text-slate-400 underline-offset-2 hover:underline dark:text-slate-500">Admin</a>
+  </div>
+</footer>
+
+<script>
+  // Footer year + dark-mode toggle (shared across all pages).
+  document.getElementById('year').textContent = new Date().getFullYear();
+  (function () {
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    });
+  })();
+</script>

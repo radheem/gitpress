@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<!-- include: partials/head.html -->
+<body class="relative min-h-screen bg-white font-sans text-ink antialiased dark:bg-slate-950 dark:text-slate-100">
+  <div class="grid-fade absolute inset-0 -z-10 h-[300px]"></div>
+  <!-- include: partials/nav.html -->
+
+  <main class="mx-auto max-w-3xl px-6">
+    <article class="py-14">
+      <a href="{{base}}blog/index.html" class="text-sm font-medium text-brand-gold hover:underline">← All posts</a>
+      <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+        <time datetime="{{isoDate}}">{{prettyDate}}</time>
+        {{tagsHtml}}
+      </div>
+      <h1 class="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl dark:text-white">{{postTitle}}</h1>
+      <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">{{authorHtml}}</p>
+      {{coverHtml}}
+
+      <div class="article mt-10 text-slate-700 dark:text-slate-200">
+        {{content}}
+      </div>
+    </article>
+
+    <!-- Feedback -->
+    <section class="border-t border-slate-200 py-12 dark:border-slate-800">
+      <!-- include: partials/feedback-form.html -->
+    </section>
+
+    <!-- Lead capture -->
+    <section id="contact" class="scroll-mt-24 pb-16">
+      <!-- include: partials/lead-form.html -->
+    </section>
+  </main>
+
+  <!-- include: partials/footer.html -->
+
+  <script src="{{base}}assets/config.js"></script>
+  <script src="{{base}}assets/forms.js"></script>
+</body>
+</html>

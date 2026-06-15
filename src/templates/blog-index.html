@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<!-- include: partials/head.html -->
+<body class="relative min-h-screen bg-white font-sans text-ink antialiased dark:bg-slate-950 dark:text-slate-100">
+  <div class="grid-fade absolute inset-0 -z-10 h-[400px]"></div>
+  <!-- include: partials/nav.html -->
+
+  <main class="mx-auto max-w-5xl px-6">
+    <section class="py-16 sm:py-20">
+      <h1 class="font-display text-4xl font-extrabold tracking-tight sm:text-5xl dark:text-white">Blog</h1>
+      <p class="mt-4 max-w-2xl text-lg text-slate-600 dark:text-slate-300">{{intro}}</p>
+    </section>
+
+    <section class="pb-8">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {{posts}}
+      </div>
+    </section>
+  </main>
+
+  <!-- include: partials/footer.html -->
+</body>
+</html>
