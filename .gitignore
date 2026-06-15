@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+private_data/
+# Service-account key must NEVER be committed — it lives in a GitHub Secret.
+sa-key.json
+*.sa.json
+.env
+temp/
